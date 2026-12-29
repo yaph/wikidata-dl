@@ -1,7 +1,6 @@
 #!/usr/bin/env python
 import argparse
 import sys
-import time
 from datetime import datetime
 from pathlib import Path
 
@@ -82,10 +81,14 @@ def main():
             count += 1
             print(f'{count:>5}\tProcess Wikidata item: {wid}')
             msg = wikidata.download(
-                wid, root=cache_items, lifetime=argv.cache_time, language=argv.language, last_updated=last_updated
+                wid,
+                root=cache_items,
+                lifetime=argv.cache_time,
+                language=argv.language,
+                last_updated=last_updated,
+                sleep=argv.sleep,
             )
             msg and print(f'\t{msg}')
-            time.sleep(argv.sleep)
 
 
 if __name__ == '__main__':
