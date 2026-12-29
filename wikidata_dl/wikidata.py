@@ -19,7 +19,9 @@ formats = {'csv': 'text/csv', 'json': 'application/sparql-results+json'}
 DEFAULT_USER_AGENT = "wikidata-dl (https://github.com/yaph/wikidata-dl)"
 
 
-def download(wikibase_id: str, root: Path, lifetime: int, language: str, last_updated: datetime | None = None) -> str:
+def download(
+    wikibase_id: str, root: Path, lifetime: int, language: str, last_updated: datetime | None = None, sleep: int = 0
+) -> str:
     """
     Fetch and cache data for Wikibase ID passed to this function. Returns a status message.
 
@@ -31,6 +33,7 @@ def download(wikibase_id: str, root: Path, lifetime: int, language: str, last_up
     language : Language code used by Wikimedia, see: https://meta.wikimedia.org/wiki/Table_of_Wikimedia_projects
     last_updated : Optional datetime object representing the last updated time of the item.
     If provided, it will be used to determine if the cached data is still valid.
+    sleep : Seconds to wait after a fetch attempt. Cache hits skip this delay.
     """
 
     file = root.joinpath(wikibase_id + '.json')
@@ -39,6 +42,13 @@ def download(wikibase_id: str, root: Path, lifetime: int, language: str, last_up
     if mtime and ((time.time() - mtime < lifetime) or (last_updated and last_updated.timestamp() < mtime)):
         return f'Cached file {file} is still valid.'
 
+    message = _fetch_item(wikibase_id, file, mtime, language)
+    if sleep:
+        time.sleep(sleep)
+    return message
+
+
+def _fetch_item(wikibase_id: str, file: Path, mtime: float | None, language: str) -> str:
     # Fetch Wikidata
     page = wptools.page(wikibase=wikibase_id, lang=language, silent=True, verbose=False)
     try:
